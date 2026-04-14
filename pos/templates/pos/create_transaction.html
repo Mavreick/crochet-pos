@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: Arial; padding: 10px; }
+        .product { border: 1px solid #ccc; padding: 10px; margin: 5px; }
+        button { padding: 10px; margin: 5px; }
+        .cart { margin-top: 20px; border-top: 2px solid black; }
+    </style>
+</head>
+<body>
+
+<h2>🧶 Crochet POS</h2>
+
+<input type="text" id="customer" placeholder="Customer Name">
+
+<select id="payment">
+    <option value="gcash">GCash</option>
+    <option value="cash">Cash</option>
+</select>
+
+<h3>Products</h3>
+
+<div id="products">
+    {% for product in products %}
+        <div class="product">
+            <p>{{ product.name }} - ₱{{ product.price }}</p>
+            <button onclick="addToCart({{ product.id }}, '{{ product.name }}')">Add</button>
+        </div>
+    {% endfor %}
+</div>
+
+<h3>Cart</h3>
+<div id="cart"></div>
+
+<h3>Total: ₱<span id="total">0</span></h3>
+
+<button onclick="checkout()">Checkout</button>
+
+<script>
+let cart = {};
+
+function addToCart(id, name) {
+    if (!cart[id]) {
+        cart[id] = {name: name, qty: 0};
+    }
+    cart[id].qty++;
+    renderCart();
+}
+
+function renderCart() {
+    let cartDiv = document.getElementById("cart");
+    cartDiv.innerHTML = "";
+    let total = 0;
+
+    for (let id in cart) {
+        let item = cart[id];
+        cartDiv.innerHTML += `<p>${item.name} x ${item.qty}</p>`;
+        total += item.qty; // simple preview only
+    }
+
+    document.getElementById("total").innerText = total;
+}
+
+function checkout() {
+    let form = document.createElement("form");
+    form.method = "POST";
+
+    let csrf = document.createElement("input");
+    csrf.name = "csrfmiddlewaretoken";
+    csrf.value = "{{ csrf_token }}";
+    form.appendChild(csrf);
+
+    let customer = document.createElement("input");
+    customer.name = "customer";
+    customer.value = document.getElementById("customer").value;
+    form.appendChild(customer);
+
+    let payment = document.createElement("input");
+    payment.name = "payment";
+    payment.value = document.getElementById("payment").value;
+    form.appendChild(payment);
+
+    for (let id in cart) {
+        let input = document.createElement("input");
+        input.name = "qty_" + id;
+        input.value = cart[id].qty;
+        form.appendChild(input);
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+
+</body>
+</html>

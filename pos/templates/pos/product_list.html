@@ -1,0 +1,9 @@
+<h2>Products</h2>
+<a href="/products/add/">Add Product</a>
+
+{% for p in products %}
+<p>
+{{ p.name }} - ₱{{ p.price }} (Stock: {{ p.stock }})
+<a href="/products/delete/{{ p.id }}">Delete</a>
+</p>
+{% endfor %}
